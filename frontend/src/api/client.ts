@@ -41,7 +41,7 @@ export interface DashboardData {
 }
 
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: (import.meta.env.VITE_API_URL ?? '') + '/api',
   timeout: 60000,
   headers: {
     'Content-Type': 'application/json',
