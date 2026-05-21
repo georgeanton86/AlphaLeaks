@@ -1,0 +1,192 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #0a0b0f;
+    color: #e8eaf0;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #0a0b0f;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #2a2f3a;
+    border-radius: 3px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3a4050;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-bg-card border border-border rounded-xl;
+  }
+
+  .card-hover {
+    @apply card transition-all duration-200 hover:border-border-light hover:bg-bg-elevated;
+  }
+
+  .badge {
+    @apply inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold;
+  }
+
+  .badge-green {
+    @apply badge bg-accent-green/15 text-accent-green border border-accent-green/30;
+  }
+
+  .badge-red {
+    @apply badge bg-accent-red/15 text-accent-red border border-accent-red/30;
+  }
+
+  .badge-blue {
+    @apply badge bg-accent-blue/15 text-accent-blue border border-accent-blue/30;
+  }
+
+  .badge-yellow {
+    @apply badge bg-accent-yellow/15 text-accent-yellow border border-accent-yellow/30;
+  }
+
+  .badge-purple {
+    @apply badge bg-accent-purple/15 text-accent-purple border border-accent-purple/30;
+  }
+
+  .badge-gray {
+    @apply badge bg-white/5 text-text-secondary border border-border;
+  }
+
+  .stat-label {
+    @apply text-xs font-medium uppercase tracking-widest text-text-muted;
+  }
+
+  .stat-value {
+    @apply text-2xl font-bold text-text-primary;
+  }
+
+  .section-title {
+    @apply text-sm font-semibold uppercase tracking-widest text-text-secondary;
+  }
+}
+
+@layer utilities {
+  .text-gradient-green {
+    background: linear-gradient(135deg, #00d084, #00ff99);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .text-gradient-blue {
+    background: linear-gradient(135deg, #4facfe, #00f2fe);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .text-gradient-red {
+    background: linear-gradient(135deg, #ff4757, #ff6b81);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .glow-green {
+    box-shadow: 0 0 20px rgba(0, 208, 132, 0.4), 0 0 40px rgba(0, 208, 132, 0.15);
+  }
+
+  .glow-red {
+    box-shadow: 0 0 20px rgba(255, 71, 87, 0.4), 0 0 40px rgba(255, 71, 87, 0.15);
+  }
+
+  .glow-blue {
+    box-shadow: 0 0 20px rgba(79, 172, 254, 0.4), 0 0 40px rgba(79, 172, 254, 0.15);
+  }
+
+  .noise-bg {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  }
+}
+
+/* Custom animations */
+@keyframes scanline {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+
+@keyframes number-tick {
+  0% { transform: translateY(10px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+.animate-number-tick {
+  animation: number-tick 0.3s ease-out;
+}
+
+/* Loading spinner */
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid rgba(0, 208, 132, 0.1);
+  border-top-color: #00d084;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Probability bar shimmer */
+.prob-bar-fill {
+  background: linear-gradient(90deg, #00d084, #00ff99);
+  position: relative;
+  overflow: hidden;
+}
+
+.prob-bar-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+  animation: shimmer 2s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% { left: -100%; }
+  100% { left: 100%; }
+}
+
+/* Edge score glow pulse */
+.edge-score-glow {
+  animation: edgeGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes edgeGlow {
+  0% { text-shadow: 0 0 10px rgba(0, 208, 132, 0.5); }
+  100% { text-shadow: 0 0 30px rgba(0, 208, 132, 0.9), 0 0 60px rgba(0, 208, 132, 0.4); }
+}
