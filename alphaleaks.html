@@ -1,615 +1,484 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AlphaLeaks — AI Market Intelligence</title>
-  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
-  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            'bg-primary':  '#0a0b0f',
-            'bg-card':     '#12141a',
-            'bg-elevated': '#1a1d25',
-            'border':      '#1e2128',
-            'border-light':'#2a2f3a',
-            'text-primary':'#e8eaf0',
-            'text-secondary':'#b0b7c3',
-            'text-muted':  '#6b7280',
-            'accent-green':'#00d084',
-            'accent-red':  '#ff4757',
-            'accent-blue': '#4facfe',
-            'accent-yellow':'#ffc107',
-            'accent-purple':'#a78bfa',
-          }
-        }
-      }
-    }
-  </script>
-  <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; background: #0a0b0f; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
-    ::-webkit-scrollbar { width: 4px; }
-    ::-webkit-scrollbar-track { background: #12141a; }
-    ::-webkit-scrollbar-thumb { background: #2a2f3a; border-radius: 4px; }
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>AlphaLeaks — AI Market Intelligence</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a0b0f;color:#e8eaf0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;font-family:inherit}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:#2a2f3a;border-radius:4px}
 
-    @keyframes spin { to { transform: rotate(360deg); } }
-    @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:.4; } }
-    @keyframes ping  { 75%,100% { transform:scale(2); opacity:0; } }
-    @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
-    @keyframes glow  { 0%,100%  { text-shadow: 0 0 8px currentColor; } 50% { text-shadow: 0 0 20px currentColor, 0 0 40px currentColor; } }
+/* Animations */
+@keyframes ping{0%{transform:scale(1);opacity:.8}100%{transform:scale(2.2);opacity:0}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes glow{0%,100%{text-shadow:0 0 8px currentColor}50%{text-shadow:0 0 22px currentColor,0 0 44px currentColor}}
 
-    .spin    { animation: spin 1s linear infinite; }
-    .pulse   { animation: pulse 2s ease-in-out infinite; }
-    .ping    { animation: ping 1s cubic-bezier(0,0,.2,1) infinite; }
-    .fade-in { animation: fadeIn .35s ease both; }
-    .glow    { animation: glow 2.5s ease-in-out infinite; }
+.ping{animation:ping 1.4s ease-out infinite}
+.pulse{animation:pulse 2s ease-in-out infinite}
+.spin{animation:spin .9s linear infinite}
+.fade-up{animation:fadeUp .3s ease both}
+.glow{animation:glow 2.8s ease-in-out infinite}
 
-    .card {
-      background: #12141a;
-      border: 1px solid #1e2128;
-      border-radius: 12px;
-      position: relative;
-      overflow: hidden;
-      transition: border-color .2s, box-shadow .2s;
-    }
-    .card:hover { border-color: #2a2f3a; }
+/* Layout */
+header{position:sticky;top:0;z-index:50;background:rgba(10,11,15,.93);backdrop-filter:blur(14px);border-bottom:1px solid #1e2128}
+.demo-banner{background:rgba(255,193,7,.07);border-bottom:1px solid rgba(255,193,7,.15);padding:6px 20px;text-align:center;font-size:11px;font-weight:700;color:#ffc107;letter-spacing:.08em;text-transform:uppercase}
+.header-inner{max-width:1600px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo-wrap{display:flex;align-items:center;gap:10px}
+.logo-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,rgba(0,208,132,.18),rgba(79,172,254,.18));border:1px solid rgba(0,208,132,.3);display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0}
+.logo-dot{position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:#00d084}
+.logo-dot::after{content:'';position:absolute;inset:0;border-radius:50%;background:#00d084;animation:ping 1.5s ease-out infinite}
+.logo-name{font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.logo-name .green{background:linear-gradient(90deg,#00d084,#4facfe);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logo-sub{font-size:11px;color:#6b7280;margin-top:2px;letter-spacing:.04em}
+.nav{display:flex;gap:2px}
+.nav button{padding:6px 11px;border-radius:7px;border:none;background:none;color:#8b929e;font-size:13px;transition:color .15s}
+.nav button:hover{color:#e8eaf0;background:rgba(255,255,255,.05)}
+.header-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.updated{font-size:11px;color:#6b7280}
+.updated span{color:#4facfe;font-family:monospace}
+.btn-refresh{display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:8px;border:1px solid #1e2128;background:none;color:#8b929e;font-size:12px;transition:all .15s}
+.btn-refresh:hover{border-color:rgba(0,208,132,.4);color:#00d084}
+.live-badge{display:flex;align-items:center;gap:5px;padding:5px 11px;border-radius:8px;background:rgba(0,208,132,.06);border:1px solid rgba(0,208,132,.2);font-size:11px;font-weight:700;color:#00d084}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#00d084}
 
-    .badge {
-      display: inline-flex; align-items: center; gap: 3px;
-      padding: 2px 8px; border-radius: 6px; font-size: 10px;
-      font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
-    }
-    .badge-green  { background:rgba(0,208,132,.12); color:#00d084; border:1px solid rgba(0,208,132,.25); }
-    .badge-red    { background:rgba(255,71,87,.12);  color:#ff4757; border:1px solid rgba(255,71,87,.25);  }
-    .badge-yellow { background:rgba(255,193,7,.12);  color:#ffc107; border:1px solid rgba(255,193,7,.25);  }
-    .badge-blue   { background:rgba(79,172,254,.12); color:#4facfe; border:1px solid rgba(79,172,254,.25); }
-    .badge-purple { background:rgba(167,139,250,.12);color:#a78bfa; border:1px solid rgba(167,139,250,.25);}
-    .badge-gray   { background:rgba(107,114,128,.12);color:#9ca3af; border:1px solid rgba(107,114,128,.25);}
+/* Stats bar */
+.stats-bar{border-bottom:1px solid #1e2128;background:rgba(18,20,26,.6)}
+.stats-inner{max-width:1600px;margin:0 auto;display:flex;overflow-x:auto}
+.stat{flex:1;min-width:130px;padding:14px 20px;border-right:1px solid #1e2128}
+.stat:last-child{border-right:none}
+.stat-label{font-size:10px;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px}
+.stat-value{font-size:22px;font-weight:800}
 
-    .prob-bar { height: 6px; border-radius: 3px; background: #1a1d25; overflow: hidden; }
-    .prob-fill { height: 100%; border-radius: 3px; transition: width .5s ease; }
-  </style>
+/* Main */
+.main{max-width:1600px;margin:0 auto;padding:20px}
+.columns{display:flex;gap:18px;height:calc(100vh - 220px);min-height:560px}
+.col-left{width:29%;min-width:240px;flex-shrink:0}
+.col-right{flex:1;min-width:0;overflow-y:auto;display:flex;flex-direction:column;gap:24px}
+
+/* Section headers */
+.section-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.section-bar{width:4px;height:16px;border-radius:2px;flex-shrink:0}
+.section-title{font-size:14px;font-weight:700;color:#e8eaf0}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:6px;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.badge-green{background:rgba(0,208,132,.12);color:#00d084;border:1px solid rgba(0,208,132,.25)}
+.badge-red{background:rgba(255,71,87,.12);color:#ff4757;border:1px solid rgba(255,71,87,.25)}
+.badge-yellow{background:rgba(255,193,7,.12);color:#ffc107;border:1px solid rgba(255,193,7,.25)}
+.badge-blue{background:rgba(79,172,254,.12);color:#4facfe;border:1px solid rgba(79,172,254,.25)}
+.badge-purple{background:rgba(167,139,250,.12);color:#a78bfa;border:1px solid rgba(167,139,250,.25)}
+.badge-gray{background:rgba(107,114,128,.12);color:#9ca3af;border:1px solid rgba(107,114,128,.25)}
+
+/* Cards */
+.card{background:#12141a;border:1px solid #1e2128;border-radius:12px;overflow:hidden;transition:border-color .2s}
+
+/* Signal feed */
+.signal-card{display:flex;flex-direction:column;height:100%}
+.feed-header{padding:12px 16px;border-bottom:1px solid #1e2128;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.feed-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#e8eaf0}
+.feed-list{flex:1;overflow-y:auto}
+.signal-item{display:block;padding:11px 16px;border-bottom:1px solid rgba(30,33,40,.7);transition:background .15s}
+.signal-item:hover{background:#1a1d25}
+.signal-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.signal-source{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.signal-time{font-size:10px;color:#6b7280;font-family:monospace}
+.signal-title{font-size:12.5px;color:#b0b7c3;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.signal-summary{font-size:11px;color:#6b7280;margin-top:3px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.feed-footer{padding:8px 16px;border-top:1px solid #1e2128;background:rgba(10,11,15,.5);display:flex;justify-content:space-between;align-items:center;font-size:10px;flex-shrink:0}
+.feed-footer-live{display:flex;align-items:center;gap:4px;color:#00d084}
+
+/* Edge alerts */
+.alert-card{position:relative;border-radius:12px;overflow:hidden;margin-bottom:10px;transition:border-color .2s}
+.alert-gradient{position:absolute;inset:0;pointer-events:none}
+.alert-body{position:relative;padding:18px}
+.alert-top{display:flex;gap:14px;align-items:flex-start}
+.edge-score-wrap{flex-shrink:0;text-align:center;min-width:52px}
+.edge-score{font-size:40px;font-weight:900;font-family:monospace;line-height:1}
+.edge-label{font-size:9px;color:#6b7280;font-weight:700;letter-spacing:.1em;margin-top:1px}
+.alert-info{flex:1;min-width:0}
+.alert-badges{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px}
+.alert-market-title{font-size:13.5px;font-weight:600;color:#e8eaf0;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.alert-meta{display:flex;gap:8px;margin-top:5px;font-size:11px;color:#6b7280}
+.alert-toggle{flex-shrink:0;width:28px;height:28px;border-radius:8px;border:1px solid #1e2128;background:none;color:#6b7280;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.alert-toggle:hover{border-color:#2a2f3a;color:#e8eaf0}
+.alert-expanded{margin-top:14px}
+.ai-box{background:#1a1d25;border-radius:10px;padding:14px;border:1px solid #1e2128;margin-bottom:10px}
+.ai-box-header{display:flex;align-items:center;gap:6px;margin-bottom:8px;font-size:10px;font-weight:700;color:#a78bfa;letter-spacing:.09em;text-transform:uppercase}
+.ai-reasoning{font-size:13px;color:#b0b7c3;line-height:1.65}
+.signals-label{font-size:10px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.07em;margin-bottom:7px}
+.signal-link{display:flex;gap:8px;padding:9px 11px;border-radius:8px;border:1px solid #1e2128;background:#1a1d25;margin-bottom:5px;transition:border-color .15s}
+.signal-link:hover{border-color:#2a2f3a}
+.signal-dot{width:6px;height:6px;border-radius:50%;background:#4facfe;flex-shrink:0;margin-top:5px}
+.signal-link-title{font-size:12px;font-weight:500;color:#e8eaf0;line-height:1.4}
+.signal-link-meta{font-size:10px;color:#4facfe;margin-top:2px}
+
+/* Market grid */
+.markets-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.market-card{background:#12141a;border:1px solid #1e2128;border-radius:12px;padding:14px;display:block;transition:border-color .18s,transform .15s}
+.market-card:hover{transform:translateY(-1px)}
+.market-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:11px}
+.market-title{font-size:12.5px;font-weight:500;color:#e8eaf0;line-height:1.4;flex:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.market-prices{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:9px}
+.yes-label{font-size:10px;color:#6b7280;margin-bottom:2px}
+.yes-price{font-size:30px;font-weight:800;font-family:monospace;line-height:1}
+.no-label{font-size:10px;color:#6b7280;margin-bottom:2px;text-align:right}
+.no-price{font-size:17px;font-weight:600;font-family:monospace;color:#b0b7c3}
+.prob-bar{height:5px;border-radius:3px;background:#1a1d25;overflow:hidden;margin-bottom:9px}
+.prob-fill{height:100%;border-radius:3px;transition:width .5s ease}
+.market-footer{display:flex;justify-content:space-between;font-size:11px;color:#6b7280}
+.market-vol{color:#b0b7c3;font-weight:500}
+
+/* Footer */
+footer{border-top:1px solid #1e2128;padding:18px 20px;margin-top:32px}
+.footer-inner{max-width:1600px;margin:0 auto;display:flex;justify-content:space-between;font-size:11px;color:#6b7280}
+.footer-right{display:flex;align-items:center;gap:5px}
+
+/* Chevron SVG */
+.chevron{width:14px;height:14px;transition:transform .2s}
+.chevron.open{transform:rotate(180deg)}
+
+@media(max-width:768px){
+  .nav{display:none}
+  .updated{display:none}
+  .columns{flex-direction:column;height:auto}
+  .col-left{width:100%;min-width:0}
+  .feed-list{max-height:360px}
+}
+</style>
 </head>
 <body>
-<div id="root"></div>
 
-<script type="text/babel">
-const { useState, useEffect, useCallback } = React;
+<header>
+  <div class="demo-banner">⚡ Demo Mode — Connect backend + ANTHROPIC_API_KEY for live AI edge detection</div>
+  <div class="header-inner">
+    <div class="logo-wrap">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="#00d084"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        <div class="logo-dot"></div>
+      </div>
+      <div>
+        <div class="logo-name"><span>Alpha</span><span class="green">Leaks</span></div>
+        <div class="logo-sub">AI-Powered Market Intelligence</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <button>Markets</button><button>Signals</button><button>Alerts</button><button>Analysis</button>
+    </nav>
+    <div class="header-right">
+      <div class="updated">Updated <span id="updated-time">just now</span></div>
+      <button class="btn-refresh" id="btn-refresh">
+        <svg id="refresh-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        Refresh
+      </button>
+      <div class="live-badge"><div class="live-dot pulse"></div>LIVE</div>
+    </div>
+  </div>
+</header>
 
-/* ── Mock Data ─────────────────────────────────────────────────── */
-const NOW = new Date().toISOString();
-const daysOut = (d) => new Date(Date.now() + d * 86400000).toISOString();
-const hoursAgo = (h) => new Date(Date.now() - h * 3600000).toISOString();
-const minsAgo  = (m) => new Date(Date.now() - m * 60000).toISOString();
+<div class="stats-bar">
+  <div class="stats-inner" id="stats-bar"></div>
+</div>
 
-const MOCK_MARKETS = [
-  { id:'poly-1', title:'Will the Fed cut rates at the June 2026 FOMC meeting?',         platform:'polymarket', yes_price:.72, no_price:.28, volume_24h:4200000, end_date: daysOut(26), url:'#', category:'Macro',   description:'' },
-  { id:'poly-2', title:'Will Bitcoin reach $150,000 before January 2027?',               platform:'polymarket', yes_price:.38, no_price:.62, volume_24h:8100000, end_date: daysOut(224),url:'#', category:'Crypto',  description:'' },
-  { id:'poly-3', title:'Will Trump sign the Big Beautiful Tax Bill before July 4, 2026?', platform:'polymarket', yes_price:.61, no_price:.39, volume_24h:3800000, end_date: daysOut(44), url:'#', category:'Politics',description:'' },
-  { id:'poly-4', title:'Will OpenAI release a new flagship model before September 2026?', platform:'polymarket', yes_price:.67, no_price:.33, volume_24h:3100000, end_date: daysOut(103),url:'#', category:'AI',      description:'' },
-  { id:'poly-5', title:'Will the Dow Jones hit 50,000 by December 2026?',                 platform:'polymarket', yes_price:.52, no_price:.48, volume_24h:2200000, end_date: daysOut(224),url:'#', category:'Macro',   description:'' },
-  { id:'poly-6', title:'Will there be a US recession declared in 2026?',                  platform:'polymarket', yes_price:.29, no_price:.71, volume_24h:2700000, end_date: daysOut(224),url:'#', category:'Macro',   description:'' },
-  { id:'kal-1',  title:'Will the EU AI Act enforcement begin before Q4 2026?',            platform:'kalshi',     yes_price:.45, no_price:.55, volume_24h:1200000, end_date: daysOut(133),url:'#', category:'Tech',    description:'' },
-  { id:'kal-2',  title:'Will Nvidia stock exceed $200 by December 31, 2026?',             platform:'kalshi',     yes_price:.55, no_price:.45, volume_24h:1900000, end_date: daysOut(224),url:'#', category:'Equities',description:'' },
-  { id:'kal-3',  title:'Will gold price exceed $4,000/oz in 2026?',                       platform:'kalshi',     yes_price:.41, no_price:.59, volume_24h:1500000, end_date: daysOut(224),url:'#', category:'Commodities',description:''},
-  { id:'kal-4',  title:'Will Republicans gain seats in the 2026 midterms?',               platform:'kalshi',     yes_price:.48, no_price:.52, volume_24h:5300000, end_date: daysOut(168),url:'#', category:'Politics',description:'' },
-  { id:'poly-7', title:'Will SpaceX successfully launch Starship to Mars orbit in 2026?', platform:'polymarket', yes_price:.22, no_price:.78, volume_24h: 980000, end_date: daysOut(224),url:'#', category:'Space',   description:'' },
-  { id:'poly-8', title:'Will Apple acquire a major AI company (>$5B) in 2026?',           platform:'polymarket', yes_price:.18, no_price:.82, volume_24h: 750000, end_date: daysOut(224),url:'#', category:'Tech',    description:'' },
+<main class="main">
+  <div class="columns">
+    <aside class="col-left">
+      <div class="card signal-card" style="height:100%">
+        <div class="feed-header">
+          <div class="feed-title">
+            <div style="width:4px;height:16px;border-radius:2px;background:#ff4757"></div>
+            News Signals
+          </div>
+          <span class="badge badge-gray" id="signal-count">15 items</span>
+        </div>
+        <div class="feed-list" id="signal-list"></div>
+        <div class="feed-footer">
+          <span style="color:#6b7280">Reuters · BBC · AP · Politico</span>
+          <span class="feed-footer-live"><span class="live-dot pulse" style="width:6px;height:6px"></span>Live feed</span>
+        </div>
+      </div>
+    </aside>
+
+    <section class="col-right">
+      <div>
+        <div class="section-head">
+          <div class="section-bar" style="background:#ffc107"></div>
+          <span class="section-title">Edge Alerts</span>
+          <span class="badge badge-yellow" id="alert-count">4 found</span>
+        </div>
+        <div id="alerts-list"></div>
+      </div>
+      <div>
+        <div class="section-head">
+          <div class="section-bar" style="background:#4facfe"></div>
+          <span class="section-title">Active Markets</span>
+          <span class="badge badge-blue" id="market-count">12 tracked</span>
+        </div>
+        <div class="markets-grid" id="markets-grid"></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <span>AlphaLeaks · AI-Powered Prediction Market Intelligence · Polymarket &amp; Kalshi</span>
+    <span class="footer-right"><span class="live-dot pulse" style="width:6px;height:6px;background:#00d084;border-radius:50%;display:inline-block"></span> Powered by Claude</span>
+  </div>
+</footer>
+
+<script>
+/* ── Data ──────────────────────────────────────────────────────── */
+const now = Date.now();
+const daysOut = d => new Date(now + d*864e5).toISOString();
+const ago     = h => new Date(now - h*36e5).toISOString();
+const mago    = m => new Date(now - m*6e4).toISOString();
+
+const MARKETS = [
+  {id:'p1',title:'Will the Fed cut rates at the June 2026 FOMC meeting?',      platform:'polymarket',yes:.72,vol:4200000,end:daysOut(26)},
+  {id:'p2',title:'Will Bitcoin reach $150,000 before January 2027?',           platform:'polymarket',yes:.38,vol:8100000,end:daysOut(224)},
+  {id:'p3',title:'Will Trump sign the Tax Bill before July 4, 2026?',          platform:'polymarket',yes:.61,vol:3800000,end:daysOut(44)},
+  {id:'p4',title:'Will OpenAI release a new flagship model before Sep 2026?',  platform:'polymarket',yes:.67,vol:3100000,end:daysOut(103)},
+  {id:'p5',title:'Will the Dow Jones hit 50,000 by December 2026?',            platform:'polymarket',yes:.52,vol:2200000,end:daysOut(224)},
+  {id:'p6',title:'Will there be a US recession declared in 2026?',             platform:'polymarket',yes:.29,vol:2700000,end:daysOut(224)},
+  {id:'k1',title:'Will EU AI Act enforcement begin before Q4 2026?',           platform:'kalshi',    yes:.45,vol:1200000,end:daysOut(133)},
+  {id:'k2',title:'Will Nvidia stock exceed $200 by December 31, 2026?',        platform:'kalshi',    yes:.55,vol:1900000,end:daysOut(224)},
+  {id:'k3',title:'Will gold price exceed $4,000/oz in 2026?',                  platform:'kalshi',    yes:.41,vol:1500000,end:daysOut(224)},
+  {id:'k4',title:'Will Republicans gain seats in the 2026 midterms?',          platform:'kalshi',    yes:.48,vol:5300000,end:daysOut(168)},
+  {id:'p7',title:'Will SpaceX successfully launch Starship to Mars orbit in 2026?',platform:'polymarket',yes:.22,vol:980000,end:daysOut(224)},
+  {id:'p8',title:'Will Apple acquire a major AI company (>$5B) in 2026?',      platform:'polymarket',yes:.18,vol:750000,end:daysOut(224)},
 ];
 
-const MOCK_SIGNALS = [
-  { title:'Fed officials signal two rate cuts remain on table for 2026 amid cooling CPI data', url:'#', source:'Reuters',  published_at: minsAgo(45), summary:'Core PCE fell to 2.1%, just above the 2% target, strengthening the case for June easing.', relevance_score:.92 },
-  { title:'Congressional negotiators close in on framework for tax reform mega-bill', url:'#', source:'Politico', published_at: hoursAgo(2),  summary:'Speaker signals vote possible before July 4 recess if moderate holdouts are satisfied.', relevance_score:.88 },
-  { title:'Bitcoin breaks $122,000 as spot ETF inflows hit 3-month high', url:'#', source:'Reuters',  published_at: minsAgo(18), summary:'BlackRock and Fidelity reported combined inflows of $940M on Wednesday alone.', relevance_score:.85 },
-  { title:'OpenAI CEO drops hints about "next major milestone" at Code conference next week', url:'#', source:'AP News',  published_at: hoursAgo(1),  summary:'Sam Altman teased a product announcement that will "change how people work" without naming the model.', relevance_score:.90 },
-  { title:'Goldman raises 2026 US recession probability to 35% on trade data', url:'#', source:'Reuters',  published_at: hoursAgo(3),  summary:'Persistent goods trade deficit and weakening manufacturing PMIs cited as primary drivers.', relevance_score:.80 },
-  { title:'Nvidia unveils Blackwell Ultra architecture, stock jumps 9%', url:'#', source:'AP News',  published_at: hoursAgo(5),  summary:'New GPU generation promises 3x inference performance over previous Blackwell generation.', relevance_score:.78 },
-  { title:'EU Parliament passes AI Act enforcement timetable amendment', url:'#', source:'BBC News', published_at: hoursAgo(6),  summary:'Vote brings forward high-risk AI system review deadlines by six months.', relevance_score:.75 },
-  { title:'Democratic candidates lead in three key Senate races — internal polling', url:'#', source:'Politico', published_at: hoursAgo(4),  summary:'Leaked DSCC polling shows D+4 in Arizona, D+2 in Nevada, R+1 in Georgia.', relevance_score:.70 },
-  { title:'SpaceX postpones Starship Mars demonstration mission to 2027', url:'#', source:'BBC News', published_at: hoursAgo(8),  summary:'Engineering review identified heat shield concerns requiring redesign before interplanetary flight.', relevance_score:.82 },
-  { title:'Gold breaks six-week record above $3,850 on safe-haven demand', url:'#', source:'Reuters',  published_at: hoursAgo(3),  summary:'Geopolitical tensions and dollar weakness driving institutional rotation into hard assets.', relevance_score:.68 },
-  { title:'Anthropic researchers publish breakthrough on AI alignment verification', url:'#', source:'AP News',  published_at: hoursAgo(7),  summary:'Peer-reviewed paper proposes scalable method for auditing model decision pathways.', relevance_score:.60 },
-  { title:'Apple quietly hires 200 AI researchers from Google DeepMind', url:'#', source:'Reuters',  published_at: hoursAgo(9),  summary:'LinkedIn data suggests aggressive build-vs-buy pivot, though no acquisition has materialized.', relevance_score:.55 },
-  { title:'Federal Reserve balance sheet reduction to slow in Q3, minutes reveal', url:'#', source:'AP News',  published_at: hoursAgo(11), summary:'QT tapering seen as precursor to full pivot, aligns with rate-cut expectations.', relevance_score:.72 },
-  { title:'Senate Majority Leader sets final deadline for budget reconciliation package', url:'#', source:'Politico', published_at: hoursAgo(5),  summary:'Leadership says all provisions including tax cuts must clear committee by June 10.', relevance_score:.65 },
-  { title:'Microsoft Azure OpenAI Service reports 340% year-over-year revenue growth', url:'#', source:'BBC News', published_at: hoursAgo(13), summary:'Enterprise AI adoption accelerating faster than any previous cloud wave, CEO says.', relevance_score:.58 },
+const SIGNALS = [
+  {title:'Fed officials signal two rate cuts remain on table for 2026 amid cooling CPI data',source:'Reuters', pub:mago(45), rel:.92,sum:'Core PCE fell to 2.1%, just above the 2% target, strengthening the case for June easing.'},
+  {title:'Congressional negotiators close in on framework for tax reform mega-bill',source:'Politico',pub:ago(2),rel:.88,sum:'Speaker signals vote possible before July 4 recess if moderate holdouts are satisfied.'},
+  {title:'Bitcoin breaks $122,000 as spot ETF inflows hit 3-month high',source:'Reuters',pub:mago(18),rel:.85,sum:'BlackRock and Fidelity reported combined inflows of $940M on Wednesday alone.'},
+  {title:'OpenAI CEO drops hints about "next major milestone" at Code conference next week',source:'AP News',pub:ago(1),rel:.90,sum:'Sam Altman teased a product announcement that will "change how people work."'},
+  {title:'Goldman raises 2026 US recession probability to 35% on trade data',source:'Reuters',pub:ago(3),rel:.80,sum:'Persistent goods trade deficit and weakening manufacturing PMIs cited as drivers.'},
+  {title:'Nvidia unveils Blackwell Ultra architecture, stock jumps 9%',source:'AP News',pub:ago(5),rel:.78,sum:'New GPU generation promises 3x inference performance over previous generation.'},
+  {title:'EU Parliament passes AI Act enforcement timetable amendment',source:'BBC News',pub:ago(6),rel:.75,sum:'Vote brings forward high-risk AI system review deadlines by six months.'},
+  {title:'Democratic candidates lead in three key Senate races — internal polling',source:'Politico',pub:ago(4),rel:.70,sum:'Leaked DSCC polling shows D+4 in Arizona, D+2 in Nevada, R+1 in Georgia.'},
+  {title:'SpaceX postpones Starship Mars demonstration mission to 2027',source:'BBC News',pub:ago(8),rel:.82,sum:'Engineering review identified heat shield concerns requiring redesign before flight.'},
+  {title:'Gold breaks six-week record above $3,850 on safe-haven demand',source:'Reuters',pub:ago(3),rel:.68,sum:'Geopolitical tensions and dollar weakness driving institutional rotation into hard assets.'},
+  {title:'Anthropic publishes breakthrough on AI alignment verification',source:'AP News',pub:ago(7),rel:.60,sum:'Peer-reviewed paper proposes scalable method for auditing model decision pathways.'},
+  {title:'Apple quietly hires 200 AI researchers from Google DeepMind',source:'Reuters',pub:ago(9),rel:.55,sum:'LinkedIn data suggests aggressive build-vs-buy pivot, though no acquisition has materialized.'},
+  {title:'Federal Reserve balance sheet reduction to slow in Q3, minutes reveal',source:'AP News',pub:ago(11),rel:.72,sum:'QT tapering seen as precursor to full pivot, aligns with rate-cut expectations.'},
+  {title:'Senate Majority Leader sets final deadline for budget reconciliation',source:'Politico',pub:ago(5),rel:.65,sum:'All provisions including tax cuts must clear committee by June 10.'},
+  {title:'Microsoft Azure OpenAI Service reports 340% year-over-year revenue growth',source:'BBC News',pub:ago(13),rel:.58,sum:'Enterprise AI adoption accelerating faster than any previous cloud wave, CEO says.'},
 ];
 
-const MOCK_ALERTS = [
+const ALERTS = [
   {
-    market: MOCK_MARKETS[0],
-    edge_score: .81,
-    direction: 'YES',
-    confidence: 'high',
-    reasoning: "The market prices June Fed cut at 72%, but current data strongly favors ~88% probability. Core PCE at 2.1% removes the Fed's last inflation hedge. Two Fed governors made dovish comments this week, and the Fed's own dot-plot from March implied two 2026 cuts. The gap between 72% and ~88% represents a significant actionable edge.",
-    signals: [MOCK_SIGNALS[0], MOCK_SIGNALS[12]],
+    marketId:'p1', edge:.81, dir:'YES', conf:'high',
+    reasoning:'The market prices June Fed cut at 72%, but current data strongly favors ~88% probability. Core PCE at 2.1% removes the Fed\'s last inflation hedge. Two Fed governors made dovish comments this week and the dot-plot from March implied two 2026 cuts. The gap between 72% and ~88% represents a significant actionable edge.',
+    sigIdx:[0,12]
   },
   {
-    market: MOCK_MARKETS[3],
-    edge_score: .74,
-    direction: 'YES',
-    confidence: 'high',
-    reasoning: "OpenAI CEO's public teaser of a 'next major milestone' at an event next week, combined with Microsoft's 340% Azure OpenAI growth report suggesting they're ready to monetize a new model, points to imminent release. The 67% market price likely underweights this near-term catalyst — implied probability should be closer to 82%.",
-    signals: [MOCK_SIGNALS[3], MOCK_SIGNALS[14]],
+    marketId:'p4', edge:.74, dir:'YES', conf:'high',
+    reasoning:"OpenAI CEO's public teaser of a 'next major milestone' at an event next week, combined with Microsoft's 340% Azure OpenAI growth showing readiness to monetize a new model, points to imminent release. The 67% market price likely underweights this near-term catalyst — implied probability should be closer to 82%.",
+    sigIdx:[3,14]
   },
   {
-    market: MOCK_MARKETS[6],
-    edge_score: .68,
-    direction: 'YES',
-    confidence: 'medium',
-    reasoning: "The EU Parliament's enforcement timetable amendment passed with 412-89 majority, accelerating review deadlines by 6 months. This means high-risk AI system compliance checks could begin by Q3 2026 rather than Q4. The market at 45% hasn't priced this legislative development which was published only 6 hours ago.",
-    signals: [MOCK_SIGNALS[6]],
+    marketId:'p7', edge:.77, dir:'NO', conf:'high',
+    reasoning:'SpaceX formally postponed the Mars demonstration mission to 2027 citing heat shield redesign requirements confirmed in an official statement 8 hours ago. The market at 22% YES still implies 1-in-5 odds of a 2026 Mars orbit launch — which is now physically impossible given the stated timeline. This should converge to near-zero.',
+    sigIdx:[8]
   },
   {
-    market: MOCK_MARKETS[10],
-    edge_score: .77,
-    direction: 'NO',
-    confidence: 'high',
-    reasoning: "SpaceX formally postponed the Mars demonstration mission to 2027 citing heat shield redesign requirements. This was confirmed in an official statement 8 hours ago. The market at 22% YES still implies 1-in-5 odds of a 2026 Mars orbit launch — which is now physically impossible given the stated timeline. This should rapidly converge to near-zero.",
-    signals: [MOCK_SIGNALS[8]],
+    marketId:'k1', edge:.68, dir:'YES', conf:'medium',
+    reasoning:"The EU Parliament's enforcement timetable amendment passed 412-89, accelerating review deadlines by 6 months. This means high-risk AI system compliance checks could begin by Q3 2026. The market at 45% hasn't priced this legislative development published only 6 hours ago.",
+    sigIdx:[6]
   },
 ];
 
 /* ── Helpers ───────────────────────────────────────────────────── */
-function fmtVol(v) {
-  if (v >= 1e9) return `$${(v/1e9).toFixed(1)}B`;
-  if (v >= 1e6) return `$${(v/1e6).toFixed(1)}M`;
-  if (v >= 1e3) return `$${(v/1e3).toFixed(0)}K`;
-  return `$${v}`;
+function fmtVol(v){
+  if(v>=1e9)return`$${(v/1e9).toFixed(1)}B`;
+  if(v>=1e6)return`$${(v/1e6).toFixed(1)}M`;
+  if(v>=1e3)return`$${(v/1e3).toFixed(0)}K`;
+  return`$${v}`;
 }
-function fmtRelTime(iso) {
-  const d = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
-  if (d < 60)   return `${d}s ago`;
-  if (d < 3600) return `${Math.floor(d/60)}m ago`;
-  if (d < 86400)return `${Math.floor(d/3600)}h ago`;
+function fmtAgo(iso){
+  const s=Math.floor((Date.now()-new Date(iso).getTime())/1000);
+  if(s<60)return`${s}s ago`;
+  if(s<3600)return`${Math.floor(s/60)}m ago`;
+  if(s<86400)return`${Math.floor(s/3600)}h ago`;
   return new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric'});
 }
-function fmtEndDate(iso) {
-  if (!iso) return 'No expiry';
-  const diff = Math.ceil((new Date(iso) - Date.now()) / 86400000);
-  if (diff < 0)  return 'Expired';
-  if (diff === 0)return 'Today';
-  if (diff === 1)return 'Tomorrow';
-  if (diff < 7)  return `in ${diff}d`;
-  if (diff < 30) return `in ${Math.floor(diff/7)}w`;
-  return `in ${Math.floor(diff/30)}mo`;
+function fmtEnd(iso){
+  const d=Math.ceil((new Date(iso)-Date.now())/864e5);
+  if(d<0)return'Expired';if(d===0)return'Today';if(d===1)return'Tomorrow';
+  if(d<7)return`in ${d}d`;if(d<30)return`in ${Math.floor(d/7)}w`;
+  return`in ${Math.floor(d/30)}mo`;
 }
-
-/* ── Header ────────────────────────────────────────────────────── */
-function Header({ lastUpdated, onRefresh, spinning }) {
-  return (
-    <header style={{
-      position:'sticky', top:0, zIndex:50,
-      background:'rgba(10,11,15,.92)', backdropFilter:'blur(12px)',
-      borderBottom:'1px solid #1e2128'
-    }}>
-      <div style={{
-        background:'rgba(255,193,7,.07)', borderBottom:'1px solid rgba(255,193,7,.15)',
-        padding:'6px 24px', textAlign:'center'
-      }}>
-        <span style={{color:'#ffc107', fontSize:11, fontWeight:700, letterSpacing:'.1em', textTransform:'uppercase'}}>
-          ⚡ Demo Mode — Showing live mock data · Connect backend for real AI edge detection
-        </span>
-      </div>
-      <div style={{maxWidth:1600, margin:'0 auto', padding:'14px 24px', display:'flex', alignItems:'center', justifyContent:'space-between', gap:16}}>
-        {/* Logo */}
-        <div style={{display:'flex', alignItems:'center', gap:12}}>
-          <div style={{
-            width:38, height:38, borderRadius:10,
-            background:'linear-gradient(135deg,rgba(0,208,132,.18),rgba(79,172,254,.18))',
-            border:'1px solid rgba(0,208,132,.3)',
-            display:'flex', alignItems:'center', justifyContent:'center',
-            position:'relative'
-          }}>
-            <svg viewBox="0 0 24 24" style={{width:20,height:20,color:'#00d084',fill:'#00d084'}}>
-              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
-            </svg>
-            <span style={{
-              position:'absolute', top:-3, right:-3,
-              width:10, height:10, borderRadius:'50%', background:'#00d084',
-              animation:'ping 1.5s ease infinite'
-            }}/>
-          </div>
-          <div>
-            <div style={{fontSize:20, fontWeight:800, letterSpacing:'-.02em', lineHeight:1}}>
-              <span style={{color:'#e8eaf0'}}>Alpha</span>
-              <span style={{background:'linear-gradient(90deg,#00d084,#4facfe)', WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent'}}>Leaks</span>
-            </div>
-            <div style={{fontSize:11, color:'#6b7280', marginTop:2, letterSpacing:'.05em'}}>AI-Powered Market Intelligence</div>
-          </div>
-        </div>
-
-        {/* Nav */}
-        <nav style={{display:'flex', gap:4}}>
-          {['Markets','Signals','Alerts','Analysis'].map(n => (
-            <button key={n} style={{
-              padding:'6px 12px', borderRadius:8, border:'none', background:'none',
-              color:'#8b929e', fontSize:13, cursor:'pointer', transition:'color .15s'
-            }} onMouseEnter={e=>e.target.style.color='#e8eaf0'} onMouseLeave={e=>e.target.style.color='#8b929e'}>{n}</button>
-          ))}
-        </nav>
-
-        {/* Right */}
-        <div style={{display:'flex', alignItems:'center', gap:12}}>
-          {lastUpdated && (
-            <span style={{fontSize:11, color:'#6b7280'}}>
-              Updated <span style={{color:'#4facfe', fontFamily:'monospace'}}>{fmtRelTime(lastUpdated)}</span>
-            </span>
-          )}
-          <button onClick={onRefresh} style={{
-            display:'flex', alignItems:'center', gap:6, padding:'6px 14px',
-            borderRadius:8, border:'1px solid #1e2128', background:'none',
-            color:'#8b929e', fontSize:13, cursor:'pointer', transition:'all .15s'
-          }}>
-            <svg className={spinning?'spin':''} style={{width:14,height:14}} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-            </svg>
-            Refresh
-          </button>
-          <div style={{
-            display:'flex', alignItems:'center', gap:6, padding:'6px 12px',
-            borderRadius:8, background:'rgba(0,208,132,.06)', border:'1px solid rgba(0,208,132,.2)'
-          }}>
-            <span className="pulse" style={{width:7,height:7,borderRadius:'50%',background:'#00d084',display:'inline-block'}}/>
-            <span style={{fontSize:11, fontWeight:700, color:'#00d084'}}>LIVE</span>
-          </div>
-        </div>
-      </div>
-    </header>
-  );
-}
+const SRC_COLOR={Reuters:'#f59e0b','BBC News':'#f87171','AP News':'#60a5fa',Politico:'#c084fc'};
 
 /* ── Stats Bar ─────────────────────────────────────────────────── */
-function StatsBar({ data }) {
-  const avgEdge = data.edge_alerts.length
-    ? Math.round(data.edge_alerts.reduce((s,a)=>s+a.edge_score,0)/data.edge_alerts.length*100)+'%'
-    : '—';
-
-  const stats = [
-    { label:'Markets Tracked', value: data.markets.length, color:'#4facfe' },
-    { label:'24h Volume',      value: fmtVol(data.markets.reduce((s,m)=>s+m.volume_24h,0)), color:'#00d084' },
-    { label:'Edge Alerts',     value: data.edge_alerts.length, color:'#ffc107' },
-    { label:'Avg Edge Score',  value: avgEdge, color:'#a78bfa' },
-    { label:'News Signals',    value: data.signals.length, color:'#ff4757' },
+function renderStats(){
+  const totalVol=MARKETS.reduce((s,m)=>s+m.vol,0);
+  const avgEdge=Math.round(ALERTS.reduce((s,a)=>s+a.edge,0)/ALERTS.length*100);
+  const stats=[
+    {label:'Markets Tracked',value:MARKETS.length,color:'#4facfe'},
+    {label:'24h Volume',value:fmtVol(totalVol),color:'#00d084'},
+    {label:'Edge Alerts',value:ALERTS.length,color:'#ffc107'},
+    {label:'Avg Edge Score',value:avgEdge+'%',color:'#a78bfa'},
+    {label:'News Signals',value:SIGNALS.length,color:'#ff4757'},
   ];
-
-  return (
-    <div style={{borderBottom:'1px solid #1e2128', background:'rgba(18,20,26,.6)'}}>
-      <div style={{maxWidth:1600, margin:'0 auto', display:'flex', overflowX:'auto'}}>
-        {stats.map((s,i)=>(
-          <div key={s.label} style={{
-            flex:1, minWidth:140, padding:'14px 24px',
-            borderRight: i<stats.length-1 ? '1px solid #1e2128' : 'none',
-            display:'flex', alignItems:'center', gap:12
-          }}>
-            <div>
-              <div style={{fontSize:10, color:'#6b7280', fontWeight:600, textTransform:'uppercase', letterSpacing:'.07em', marginBottom:4}}>{s.label}</div>
-              <div style={{fontSize:22, fontWeight:800, color:s.color}}>{s.value}</div>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/* ── Market Card ───────────────────────────────────────────────── */
-function MarketCard({ market }) {
-  const pct = Math.round(market.yes_price * 100);
-  const green = market.yes_price >= .5;
-  const priceColor = green ? '#00d084' : '#ff4757';
-  const barGrad = green
-    ? 'linear-gradient(90deg,#00d084,#34d399)'
-    : 'linear-gradient(90deg,#ff4757,#fb7185)';
-
-  const [hovered, setHovered] = useState(false);
-
-  return (
-    <a href={market.url} target="_blank" rel="noopener noreferrer"
-      onMouseEnter={()=>setHovered(true)} onMouseLeave={()=>setHovered(false)}
-      className="fade-in"
-      style={{
-        display:'block', textDecoration:'none',
-        background:'#12141a', borderRadius:12,
-        border:`1px solid ${hovered ? (green?'rgba(0,208,132,.3)':'rgba(255,71,87,.3)') : '#1e2128'}`,
-        padding:16, transition:'border-color .2s, transform .15s',
-        transform: hovered ? 'translateY(-1px)' : 'none',
-        cursor:'pointer'
-      }}>
-      {/* Top row */}
-      <div style={{display:'flex', justifyContent:'space-between', alignItems:'flex-start', gap:8, marginBottom:12}}>
-        <p style={{margin:0, fontSize:13, fontWeight:500, color:'#e8eaf0', lineHeight:1.4, flex:1,
-          display:'-webkit-box', WebkitLineClamp:2, WebkitBoxOrient:'vertical', overflow:'hidden'}}>
-          {market.title}
-        </p>
-        <span className={market.platform==='polymarket'?'badge badge-blue':'badge badge-purple'}>
-          {market.platform==='polymarket'?'Poly':'Kalshi'}
-        </span>
-      </div>
-
-      {/* Price */}
-      <div style={{display:'flex', justifyContent:'space-between', alignItems:'flex-end', marginBottom:10}}>
-        <div>
-          <div style={{fontSize:10, color:'#6b7280', marginBottom:2}}>YES Price</div>
-          <div style={{fontSize:30, fontWeight:800, fontFamily:'monospace', color:priceColor}}>
-            {pct}<span style={{fontSize:16, opacity:.7}}>%</span>
-          </div>
-        </div>
-        <div style={{textAlign:'right'}}>
-          <div style={{fontSize:10, color:'#6b7280', marginBottom:2}}>NO Price</div>
-          <div style={{fontSize:18, fontWeight:600, fontFamily:'monospace', color:'#b0b7c3'}}>
-            {100-pct}<span style={{fontSize:13, opacity:.7}}>%</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Bar */}
-      <div className="prob-bar" style={{marginBottom:10}}>
-        <div className="prob-fill" style={{width:`${pct}%`, background:barGrad}}/>
-      </div>
-
-      {/* Footer */}
-      <div style={{display:'flex', justifyContent:'space-between', fontSize:11, color:'#6b7280'}}>
-        <span style={{color:'#b0b7c3', fontWeight:500}}>{fmtVol(market.volume_24h)} <span style={{color:'#6b7280', fontWeight:400}}>vol</span></span>
-        <span>{fmtEndDate(market.end_date)}</span>
-      </div>
-    </a>
-  );
-}
-
-/* ── Edge Alert Card ───────────────────────────────────────────── */
-function EdgeAlertCard({ alert, rank }) {
-  const [expanded, setExpanded] = useState(rank === 0);
-  const yes = alert.direction === 'YES';
-  const edgePct = Math.round(alert.edge_score * 100);
-  const dirColor = yes ? '#00d084' : '#ff4757';
-  const dirBadge = yes ? 'badge badge-green' : 'badge badge-red';
-  const confBadge = { high:'badge badge-green', medium:'badge badge-yellow', low:'badge badge-gray' }[alert.confidence];
-
-  return (
-    <div className="card fade-in" style={{
-      border:`1px solid ${yes?'rgba(0,208,132,.2)':'rgba(255,71,87,.2)'}`,
-      transition:'border-color .2s'
-    }}>
-      {/* Gradient tint */}
-      <div style={{
-        position:'absolute', inset:0, pointerEvents:'none',
-        background: yes
-          ? 'linear-gradient(135deg,rgba(0,208,132,.04),transparent)'
-          : 'linear-gradient(135deg,rgba(255,71,87,.04),transparent)'
-      }}/>
-
-      <div style={{position:'relative', padding:20}}>
-        {/* Header row */}
-        <div style={{display:'flex', gap:16, marginBottom: expanded ? 16 : 0, alignItems:'flex-start'}}>
-          {/* Score */}
-          <div style={{textAlign:'center', flexShrink:0}}>
-            <div className="glow" style={{fontSize:40, fontWeight:900, fontFamily:'monospace', color:dirColor, lineHeight:1}}>
-              {edgePct}
-            </div>
-            <div style={{fontSize:9, color:'#6b7280', fontWeight:700, letterSpacing:'.1em', marginTop:2}}>EDGE</div>
-          </div>
-
-          {/* Info */}
-          <div style={{flex:1, minWidth:0}}>
-            <div style={{display:'flex', flexWrap:'wrap', gap:6, marginBottom:8}}>
-              <span className={dirBadge} style={{fontSize:11, fontWeight:800}}>{alert.direction}</span>
-              <span className={confBadge}>{alert.confidence.toUpperCase()} CONF</span>
-              <span className="badge badge-gray" style={{fontSize:10}}>
-                {alert.market.platform==='polymarket'?'Polymarket':'Kalshi'}
-              </span>
-            </div>
-            <a href={alert.market.url} style={{
-              display:'-webkit-box', WebkitLineClamp:2, WebkitBoxOrient:'vertical', overflow:'hidden',
-              fontSize:14, fontWeight:600, color:'#e8eaf0', textDecoration:'none', lineHeight:1.4
-            }}>{alert.market.title}</a>
-            <div style={{display:'flex', gap:10, marginTop:6, fontSize:11, color:'#6b7280'}}>
-              <span>Current: <b style={{color:dirColor, fontFamily:'monospace'}}>{Math.round(alert.market.yes_price*100)}%</b> YES</span>
-              <span>·</span>
-              <span>{alert.signals.length} signal{alert.signals.length!==1?'s':''}</span>
-            </div>
-          </div>
-
-          {/* Toggle */}
-          <button onClick={()=>setExpanded(!expanded)} style={{
-            flexShrink:0, width:28, height:28, borderRadius:8,
-            border:'1px solid #1e2128', background:'none', cursor:'pointer',
-            color:'#6b7280', display:'flex', alignItems:'center', justifyContent:'center',
-            transition:'all .15s'
-          }}>
-            <svg style={{width:14,height:14,transform:expanded?'rotate(180deg)':'none',transition:'transform .2s'}}
-              fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7"/>
-            </svg>
-          </button>
-        </div>
-
-        {/* Expanded */}
-        {expanded && (
-          <div className="fade-in">
-            <div style={{background:'#1a1d25', borderRadius:10, padding:16, marginBottom:12, border:'1px solid #1e2128'}}>
-              <div style={{display:'flex', alignItems:'center', gap:6, marginBottom:8}}>
-                <svg style={{width:13,height:13,color:'#a78bfa'}} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
-                </svg>
-                <span style={{fontSize:10, fontWeight:700, color:'#a78bfa', letterSpacing:'.1em', textTransform:'uppercase'}}>AI Analysis</span>
-              </div>
-              <p style={{margin:0, fontSize:13, color:'#b0b7c3', lineHeight:1.65}}>{alert.reasoning}</p>
-            </div>
-
-            {alert.signals.length > 0 && (
-              <>
-                <div style={{fontSize:10, fontWeight:700, color:'#6b7280', textTransform:'uppercase', letterSpacing:'.07em', marginBottom:8}}>
-                  Related Signals
-                </div>
-                {alert.signals.map((sig,i)=>(
-                  <a key={i} href={sig.url} style={{
-                    display:'flex', gap:10, padding:'10px 12px',
-                    borderRadius:8, border:'1px solid #1e2128', background:'#1a1d25',
-                    marginBottom:6, textDecoration:'none', transition:'border-color .15s'
-                  }}>
-                    <span style={{width:6,height:6,borderRadius:'50%',background:'#4facfe',flexShrink:0,marginTop:5}}/>
-                    <div>
-                      <div style={{fontSize:12, fontWeight:500, color:'#e8eaf0', lineHeight:1.4}}>{sig.title}</div>
-                      <div style={{fontSize:10, color:'#4facfe', marginTop:3}}>{sig.source} · {fmtRelTime(sig.published_at)}</div>
-                    </div>
-                  </a>
-                ))}
-              </>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
-  );
+  document.getElementById('stats-bar').innerHTML=stats.map(s=>`
+    <div class="stat">
+      <div class="stat-label">${s.label}</div>
+      <div class="stat-value" style="color:${s.color}">${s.value}</div>
+    </div>`).join('');
 }
 
 /* ── Signal Feed ───────────────────────────────────────────────── */
-const SOURCE_COLORS = { Reuters:'#f59e0b', 'BBC News':'#f87171', 'AP News':'#60a5fa', Politico:'#c084fc' };
-
-function SignalFeed({ signals }) {
-  return (
-    <div className="card" style={{display:'flex', flexDirection:'column', height:'100%'}}>
-      {/* Header */}
-      <div style={{padding:'12px 16px', borderBottom:'1px solid #1e2128', display:'flex', justifyContent:'space-between', alignItems:'center', flexShrink:0}}>
-        <div style={{display:'flex', alignItems:'center', gap:8}}>
-          <div style={{width:4,height:16,borderRadius:2,background:'#ff4757'}}/>
-          <span style={{fontSize:13, fontWeight:700, color:'#e8eaf0'}}>News Signals</span>
+function renderSignals(){
+  document.getElementById('signal-count').textContent=SIGNALS.length+' items';
+  document.getElementById('signal-list').innerHTML=SIGNALS.map(s=>{
+    const rel=s.rel>=.7?'HIGH':s.rel>=.4?'MED':'LOW';
+    const relCls=s.rel>=.7?'badge-green':s.rel>=.4?'badge-yellow':'badge-gray';
+    return`<a class="signal-item fade-up" href="#">
+      <div class="signal-meta">
+        <span class="signal-source" style="color:${SRC_COLOR[s.source]||'#4facfe'}">${s.source}</span>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span class="signal-time">${fmtAgo(s.pub)}</span>
+          <span class="badge ${relCls}" style="font-size:9px">${rel}</span>
         </div>
-        <span className="badge badge-gray">{signals.length} items</span>
       </div>
-
-      {/* List */}
-      <div style={{flex:1, overflowY:'auto'}}>
-        {signals.map((sig,i)=>{
-          const relevClass = sig.relevance_score>=.7?'badge badge-green':sig.relevance_score>=.4?'badge badge-yellow':'badge badge-gray';
-          const relevLabel = sig.relevance_score>=.7?'HIGH':sig.relevance_score>=.4?'MED':'LOW';
-          return (
-            <a key={i} href={sig.url} className="fade-in" style={{
-              display:'block', padding:'12px 16px', textDecoration:'none',
-              borderBottom:'1px solid rgba(30,33,40,.7)',
-              transition:'background .15s'
-            }} onMouseEnter={e=>e.currentTarget.style.background='#1a1d25'}
-               onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
-              <div style={{display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:5}}>
-                <span style={{fontSize:10, fontWeight:700, textTransform:'uppercase', letterSpacing:'.06em', color: SOURCE_COLORS[sig.source]||'#4facfe'}}>
-                  {sig.source}
-                </span>
-                <div style={{display:'flex', alignItems:'center', gap:6}}>
-                  <span style={{fontSize:10, color:'#6b7280', fontFamily:'monospace'}}>{fmtRelTime(sig.published_at)}</span>
-                  <span className={relevClass} style={{fontSize:9}}>{relevLabel}</span>
-                </div>
-              </div>
-              <p style={{margin:0, fontSize:12.5, color:'#b0b7c3', lineHeight:1.45,
-                display:'-webkit-box', WebkitLineClamp:2, WebkitBoxOrient:'vertical', overflow:'hidden'}}>
-                {sig.title}
-              </p>
-              {sig.summary && (
-                <p style={{margin:'4px 0 0', fontSize:11, color:'#6b7280', lineHeight:1.4,
-                  display:'-webkit-box', WebkitLineClamp:1, WebkitBoxOrient:'vertical', overflow:'hidden'}}>
-                  {sig.summary}
-                </p>
-              )}
-            </a>
-          );
-        })}
-      </div>
-
-      {/* Footer */}
-      <div style={{padding:'8px 16px', borderTop:'1px solid #1e2128', display:'flex', justifyContent:'space-between', alignItems:'center', flexShrink:0}}>
-        <span style={{fontSize:10, color:'#6b7280'}}>Reuters · BBC · AP · Politico</span>
-        <span style={{display:'flex', alignItems:'center', gap:4, fontSize:10, color:'#00d084'}}>
-          <span className="pulse" style={{width:6,height:6,borderRadius:'50%',background:'#00d084',display:'inline-block'}}/>
-          Live feed
-        </span>
-      </div>
-    </div>
-  );
+      <div class="signal-title">${s.title}</div>
+      ${s.sum?`<div class="signal-summary">${s.sum}</div>`:''}
+    </a>`;
+  }).join('');
 }
 
-/* ── App ───────────────────────────────────────────────────────── */
-function App() {
-  const [data] = useState({
-    markets: MOCK_MARKETS,
-    signals: MOCK_SIGNALS,
-    edge_alerts: MOCK_ALERTS,
-    last_updated: NOW,
-    demo_mode: true,
-  });
-  const [spinning, setSpinning] = useState(false);
-  const [ts, setTs] = useState(NOW);
-
-  const handleRefresh = useCallback(() => {
-    setSpinning(true);
-    setTimeout(() => { setSpinning(false); setTs(new Date().toISOString()); }, 1200);
-  }, []);
-
-  return (
-    <div style={{minHeight:'100vh', background:'#0a0b0f', color:'#e8eaf0'}}>
-      <Header lastUpdated={ts} onRefresh={handleRefresh} spinning={spinning} />
-      <StatsBar data={data} />
-
-      <main style={{maxWidth:1600, margin:'0 auto', padding:'24px'}}>
-        <div style={{display:'flex', gap:20, height:'calc(100vh - 230px)', minHeight:600}}>
-
-          {/* Left: Signal Feed */}
-          <aside style={{width:'30%', minWidth:260, flexShrink:0}}>
-            <SignalFeed signals={data.signals} />
-          </aside>
-
-          {/* Right: Alerts + Markets */}
-          <section style={{flex:1, minWidth:0, overflowY:'auto', display:'flex', flexDirection:'column', gap:28}}>
-
-            {/* Edge Alerts */}
-            <div>
-              <div style={{display:'flex', alignItems:'center', gap:10, marginBottom:14}}>
-                <div style={{width:4,height:16,borderRadius:2,background:'#ffc107'}}/>
-                <span style={{fontSize:14, fontWeight:700, color:'#e8eaf0'}}>Edge Alerts</span>
-                <span className="badge badge-yellow">{data.edge_alerts.length} found</span>
-              </div>
-              <div style={{display:'flex', flexDirection:'column', gap:10}}>
-                {data.edge_alerts.map((alert,i)=>(
-                  <EdgeAlertCard key={alert.market.id} alert={alert} rank={i} />
-                ))}
-              </div>
+/* ── Edge Alerts ───────────────────────────────────────────────── */
+function renderAlerts(){
+  document.getElementById('alert-count').textContent=ALERTS.length+' found';
+  document.getElementById('alerts-list').innerHTML=ALERTS.map((a,i)=>{
+    const m=MARKETS.find(x=>x.id===a.marketId);
+    const yes=a.dir==='YES';
+    const dc=yes?'#00d084':'#ff4757';
+    const dirCls=yes?'badge-green':'badge-red';
+    const confCls={high:'badge-green',medium:'badge-yellow',low:'badge-gray'}[a.conf];
+    const pct=Math.round(m.yes*100);
+    const sigs=a.sigIdx.map(i=>SIGNALS[i]);
+    return`
+    <div class="card alert-card" style="border-color:${yes?'rgba(0,208,132,.22)':'rgba(255,71,87,.22)'};margin-bottom:10px" id="alert-${i}">
+      <div class="alert-gradient" style="background:linear-gradient(135deg,${yes?'rgba(0,208,132,.04)':'rgba(255,71,87,.04)'},transparent)"></div>
+      <div class="alert-body">
+        <div class="alert-top">
+          <div class="edge-score-wrap">
+            <div class="edge-score glow" style="color:${dc}">${Math.round(a.edge*100)}</div>
+            <div class="edge-label">EDGE</div>
+          </div>
+          <div class="alert-info">
+            <div class="alert-badges">
+              <span class="badge ${dirCls}" style="font-size:11px;font-weight:800">${a.dir}</span>
+              <span class="badge ${confCls}">${a.conf.toUpperCase()} CONF</span>
+              <span class="badge badge-gray" style="font-size:10px">${m.platform==='polymarket'?'Polymarket':'Kalshi'}</span>
             </div>
-
-            {/* Markets Grid */}
-            <div>
-              <div style={{display:'flex', alignItems:'center', gap:10, marginBottom:14}}>
-                <div style={{width:4,height:16,borderRadius:2,background:'#4facfe'}}/>
-                <span style={{fontSize:14, fontWeight:700, color:'#e8eaf0'}}>Active Markets</span>
-                <span className="badge badge-blue">{data.markets.length} tracked</span>
-              </div>
-              <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(240px,1fr))', gap:10}}>
-                {data.markets.map(m => <MarketCard key={m.id} market={m} />)}
-              </div>
+            <div class="alert-market-title">${m.title}</div>
+            <div class="alert-meta">
+              <span>Current: <b style="color:${dc};font-family:monospace">${pct}%</b> YES</span>
+              <span>·</span>
+              <span>${sigs.length} signal${sigs.length!==1?'s':''}</span>
             </div>
-
-          </section>
+          </div>
+          <button class="alert-toggle" onclick="toggleAlert(${i})" id="toggle-${i}">
+            <svg class="chevron" id="chev-${i}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
         </div>
-      </main>
-
-      <footer style={{borderTop:'1px solid #1e2128', padding:'20px 24px', marginTop:40}}>
-        <div style={{maxWidth:1600, margin:'0 auto', display:'flex', justifyContent:'space-between', fontSize:11, color:'#6b7280'}}>
-          <span>AlphaLeaks · AI-Powered Prediction Market Intelligence · Polymarket & Kalshi</span>
-          <span style={{display:'flex', alignItems:'center', gap:6}}>
-            <span className="pulse" style={{width:6,height:6,borderRadius:'50%',background:'#00d084',display:'inline-block'}}/>
-            Powered by Claude
-          </span>
+        <div class="alert-expanded" id="exp-${i}" style="display:${i===0?'block':'none'}">
+          <div class="ai-box">
+            <div class="ai-box-header">
+              <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="#a78bfa" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/></svg>
+              AI Analysis
+            </div>
+            <div class="ai-reasoning">${a.reasoning}</div>
+          </div>
+          ${sigs.length?`<div class="signals-label">Related Signals</div>${sigs.map(s=>`
+          <a class="signal-link" href="#">
+            <div class="signal-dot"></div>
+            <div>
+              <div class="signal-link-title">${s.title}</div>
+              <div class="signal-link-meta">${s.source} · ${fmtAgo(s.pub)}</div>
+            </div>
+          </a>`).join('')}`:''}
         </div>
-      </footer>
-    </div>
-  );
+      </div>
+    </div>`;
+  }).join('');
+  // open first by default, chevron rotated
+  document.getElementById('chev-0').classList.add('open');
 }
 
-ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+function toggleAlert(i){
+  const exp=document.getElementById('exp-'+i);
+  const chev=document.getElementById('chev-'+i);
+  const open=exp.style.display==='block';
+  exp.style.display=open?'none':'block';
+  chev.classList.toggle('open',!open);
+}
+
+/* ── Markets ───────────────────────────────────────────────────── */
+function renderMarkets(){
+  document.getElementById('market-count').textContent=MARKETS.length+' tracked';
+  document.getElementById('markets-grid').innerHTML=MARKETS.map(m=>{
+    const pct=Math.round(m.yes*100);
+    const green=m.yes>=.5;
+    const pc=green?'#00d084':'#ff4757';
+    const bg=green?'linear-gradient(90deg,#00d084,#34d399)':'linear-gradient(90deg,#ff4757,#fb7185)';
+    const hbc=green?'rgba(0,208,132,.3)':'rgba(255,71,87,.3)';
+    return`<a class="market-card fade-up" href="#"
+      onmouseover="this.style.borderColor='${hbc}'"
+      onmouseout="this.style.borderColor='#1e2128'">
+      <div class="market-top">
+        <div class="market-title">${m.title}</div>
+        <span class="badge ${m.platform==='polymarket'?'badge-blue':'badge-purple'}" style="flex-shrink:0;font-size:9px">${m.platform==='polymarket'?'Poly':'Kalshi'}</span>
+      </div>
+      <div class="market-prices">
+        <div>
+          <div class="yes-label">YES Price</div>
+          <div class="yes-price" style="color:${pc}">${pct}<span style="font-size:16px;opacity:.7">%</span></div>
+        </div>
+        <div style="text-align:right">
+          <div class="no-label">NO Price</div>
+          <div class="no-price">${100-pct}<span style="font-size:13px;opacity:.7">%</span></div>
+        </div>
+      </div>
+      <div class="prob-bar"><div class="prob-fill" style="width:${pct}%;background:${bg}"></div></div>
+      <div class="market-footer">
+        <span class="market-vol">${fmtVol(m.vol)} <span style="color:#6b7280;font-weight:400">vol</span></span>
+        <span>${fmtEnd(m.end)}</span>
+      </div>
+    </a>`;
+  }).join('');
+}
+
+/* ── Refresh ───────────────────────────────────────────────────── */
+let lastUpdated=new Date().toISOString();
+function updateTime(){document.getElementById('updated-time').textContent=fmtAgo(lastUpdated);}
+
+document.getElementById('btn-refresh').addEventListener('click',()=>{
+  const icon=document.getElementById('refresh-icon');
+  icon.classList.add('spin');
+  setTimeout(()=>{
+    icon.classList.remove('spin');
+    lastUpdated=new Date().toISOString();
+    updateTime();
+  },1100);
+});
+
+setInterval(updateTime,30000);
+
+/* ── Init ──────────────────────────────────────────────────────── */
+renderStats();
+renderSignals();
+renderAlerts();
+renderMarkets();
+updateTime();
 </script>
 </body>
 </html>
